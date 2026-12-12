@@ -1,0 +1,16 @@
+# Pinned versions from the reference run (Python 3.12.16, torch 2.15.0+cu132).
+# Install torch from the CUDA 13.2 index; for a different CUDA version,
+# install torch separately first and remove the index line below.
+--extra-index-url https://download.pytorch.org/whl/cu132
+torch==2.15.0
+numpy==2.2.6
+scipy==1.18.1
+opencv-python==5.1.0.95
+pyarrow==26.0.1
+safetensors==0.8.0
+einops==0.8.2
+transformers==5.22.2
+pillow==13.0.0
+tqdm==4.70.1
+matplotlib==3.11.2
+huggingface_hub
