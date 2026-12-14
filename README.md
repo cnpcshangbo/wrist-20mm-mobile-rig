@@ -1,7 +1,8 @@
 # Wrist Tracking Under 20 mm on the Mobile Rig — Reproduction Package
 
-Reproduction package for **Route D+** (gyro-locked, locally anchored
-visual-inertial wrist tracking) and **Route C-v1** (pure-CPU baseline) from
+Reproduction package for **Route F+ / Route F-CPU** (2026-12-12 refinement),
+**Route D+** (gyro-locked, locally anchored visual-inertial wrist tracking)
+and **Route C-v1** (pure-CPU baseline) from
 the paper draft *"Wrist Tracking Under 20 mm on the Mobile Rig: A
 Reproducible Diagnosis, Baseline, and Evaluation Protocol for UMI-Style Hand
 Tracking"* (target: CoRL 2027; Overleaf draft, December 2026).
@@ -13,6 +14,8 @@ account): https://github.com/cnpcshangbo/wrist-20mm-mobile-rig
 
 | Method | 4-arm mean | 4-arm median | Best window | Notes |
 |---|---:|---:|---:|---|
+| **Route F+ (`route_f_tdcam_final.py`, hybrid)** | **16.9 mm** | 13.2 mm | — | 16.3 / 18.8 / 16.7 / 15.7 mm per arm; 10/12 windows < 20 mm; 0 teleports. See "Route F refinement" below |
+| **Route F-CPU (`route_f_tdcam_final.py`, pure CPU)** | **19.4 mm** | 13.9 mm | — | **Under the 20 mm bar with no neural network and no GPU**; 7/12 windows < 20 mm; 0 teleports |
 | Route D+ (`route_d_plus_accel.py`) | **18.6 mm** | 15.1 mm | 12.2 mm | 19.3 / 20.5 / 17.7 / 16.9 mm per arm; 19.0 mm frame-weighted over 1,800 holdout frames; 8/12 windows < 20 mm; 0 teleports |
 | Route C-v1 (`route_c_local_gyro_ba.py`) | 24.8 mm | 16.6 mm | 11.6 mm | Pure CPU, no neural network, no GPU |
 | Dense-VO baseline (prior best) | 68.3 mm | 54.3 mm | 34.2 mm | Same protocol, same anchors |
@@ -35,7 +38,14 @@ strictly from non-holdout frames. See the paper draft and
 | `route_c_v2.py` | Route C-v2 (ablation: gyro-voter filter; regressed on `ep1`). |
 | `route_b_vggt.py`, `route_b_vggt_v2.py` | Route B / B-v2: VGGT-1B-only ablations. |
 | `route_d_vggt_gyro_ba.py` | Route D: gyro-aligned VGGT-1B + local-window BA (imported by D+). |
-| `route_d_plus_accel.py` | **Route D+ (winner): Route D + 300 Hz accelerometer factor.** |
+| `route_d_plus_accel.py` | Route D+: Route D + 300 Hz accelerometer factor. |
+| `route_e_spherical_viba.py`, `route_e_v2.py` | Route E intermediate solvers (imported by the Route F scripts). |
+| `route_f_precision_viba.py` | Route F core: IMU lever arm `t_gi`, triangular-kernel preintegration, Huber loss, gyro-predicted KLT, analytic Jacobians (`--test-jacobians`). |
+| `route_f_refine.py` | Route F ablation refinement (accel weight / Huber / bias-state tuning). |
+| `route_f_tdcam_final.py` | **Route F+ (16.9 mm) and Route F-CPU (19.4 mm) winning runs**: +4 ms wrist-camera clock synchronization on top of Route F. |
+| `route_f_self_anchored.py` | Fully self-anchored Route F (zero dataset `Hw`): in-head 15.6/16.9 mm, Local-13s world 19.3 mm. |
+| `verify_tdcam_and_leakage.py` | Adversarial controls: NaN-poison zero-leakage test + (-4 / 0 / +4 ms) clock-offset sign-reversal control. |
+| `reference/route_f_tdcam_final.json` | Reference output of the Route F winning runs (16.88 / 19.43 mm). |
 | `tgc_sampson.json` | Checked-in hand–eye calibration used by D+ and C-v1 (also regenerable with step 2 below). |
 | `reference/route_d_plus_results.json` | Reference output of Route D+ (18.6 mm). |
 | `reference/route_c_local_ba_results.json` | Reference output of Route C-v1 (24.8 mm). |
@@ -84,7 +94,13 @@ server where the result was produced; set them to reproduce elsewhere.
 | `WRIST_SAMPLES_DIR` | `/home/leichengadmin/starpilot-qc/public-extra/starpilot-mobile-umi-samples` | `mumi_mobile_umi_test_3_ep1/`, `mumi_mobile_umi_test_3_ep2/` |
 | `WRIST_VGGT_ROOT` | `/home/leichengadmin/vggt-litter-trial-20260930` | `source/` (vggt checkout), `weights/model.safetensors` |
 
-No other file in this package contains a machine-specific path.
+The Route E/F scripts additionally read `WRIST_WORK_DIR` (data/work root;
+default: the script directory), `WRIST_ORCA_DIR` (where `tgc_sampson.json`
+lives; default: script directory), `WRIST_VGGT_CACHE` (cached VGGT-1B
+outputs for the hybrid runs; default: `$WRIST_WORK_DIR/self-anchored/vggt_cache`),
+and, for `route_f_self_anchored.py`, `WRIST_SELF_ROOT` / `WRIST_SELF_CUBE_DIR`
+(self-produced head-SLAM and cube-pose inputs). No file in this package
+contains a hard-coded machine-specific path.
 
 ## Environment
 
@@ -141,19 +157,78 @@ inputs, so a correct reproduction should match to ~0.1 mm; a larger gap means
 something differs (data version, weights revision, or environment) — do not
 adjust numbers to match.
 
+## Route F refinement (2026-12-12)
+
+An independent third run (Antigravity with the Google DeepMind Science
+Skills bundle) first reproduced Route D+ (18.60 mm) and Route C-v1
+(24.80 mm) to **0.00 mm**, then found three physical modelling errors in
+Route D+ and fixed them:
+
+1. **IMU lever arm.** Route D+ assumed the wrist accelerometer sits at the
+   gripper-cube origin; it actually sits on the wrist camera board,
+   |t_gi| ≈ 62–66 mm from the cube, so the lever-arm term in the
+   accelerometer residual was roughly twice too large.
+2. **Accelerometer preintegration under saturation.** Boxcar averaging with
+   an L2 loss was replaced by exact triangular-kernel (Forster) body-frame
+   preintegration with a Huber loss; the wrist accelerometer hits its ±4g
+   rail (max |a| = 39.2 m/s²).
+3. **+4 ms wrist-camera clock offset.** The wrist images are offset +4.0 ms
+   from the head-cube poses. Synchronizing the camera clock (anchors
+   interpolated strictly inside non-holdout segments) is the single largest
+   gain. Controls: overwriting all holdout ground truth with NaN before
+   calibration changes nothing (zero leakage), and reversing the offset to
+   -4 ms makes pure CPU worse (22.9 mm) instead of better
+   (`verify_tdcam_and_leakage.py`).
+
+Gyro-predicted KLT tracking, a per-window gyro-bias state, and exact
+rotation-coupled Jacobians add smaller gains. Results on the identical
+12-window protocol: **Route F+ (hybrid) 16.88 mm**, 10/12 windows < 20 mm;
+**Route F-CPU 19.43 mm**, under the bar with no neural network and no GPU.
+Fully self-anchored (`route_f_self_anchored.py`, zero dataset poses):
+in-head 15.6 mm (dataset cube) / 16.9 mm (100% self, pure CPU);
+Local-13s world frame 19.3 mm; global world frame 24.8 mm, where the
+remaining gap is measured to come from the dataset `Hw` poses' own
+48–69 mm open-loop drift.
+
+Run the winning configurations (CPU; the hybrid mode reads cached VGGT-1B
+outputs from `WRIST_VGGT_CACHE` instead of running GPU inference):
+
+```bash
+export WRIST_WORK_DIR=/path/to/work-root     # holds self-anchored/vggt_cache for hybrid mode
+export WRIST_ORCA_DIR=.                      # tgc_sampson.json location
+export WRIST_OUT_DIR=.                       # result JSONs land here
+$PY -u route_f_precision_viba.py --test-jacobians   # analytic Jacobian check
+$PY -u route_f_tdcam_final.py                       # Route F+ 16.88 mm + Route F-CPU 19.43 mm
+$PY -u verify_tdcam_and_leakage.py                  # NaN-poison + sign-reversal controls
+```
+
+Verification status: on 2026-12-14 the exact scripts in this package
+(path-generalized copies) were clean-run in an empty directory on the lab
+server; `route_f_tdcam_final.py` reproduced Route F+ **16.88 mm**
+(10/12 windows, per-arm 16.29 / 18.80 / 16.71 / 15.72) and Route F-CPU
+**19.43 mm** (7/12, per-arm 16.22 / 23.91 / 21.99 / 15.60), and the fresh
+result JSON is identical to `reference/route_f_tdcam_final.json`
+(916 values, 0 differences). The hybrid mode used the cached VGGT-1B
+outputs, as designed; live VGGT inference was not re-run for this check.
+
 ## Scope: what this does NOT prove
 
-- **Gap-bridging, not end-to-end.** Route D+ anchors to dataset `Hw` poses
-  outside each holdout window. Fully self-anchored world-frame tracking still
-  carries a ~31 mm (`ep1`) / ~17 mm (`ep2`) head-SLAM translation floor.
+- **Gap-bridging vs self-anchored.** The 16.9/19.4 mm headline numbers
+  anchor to dataset `Hw` poses outside each holdout window. Fully
+  self-anchored, the pipeline clears the bar in the head frame
+  (15.6–16.9 mm) and under local 13 s alignment in the world frame
+  (19.3 mm); under one global alignment it scores 24.8 mm against the
+  drifting dataset `Hw` reference (48–69 mm open-loop drift), which no
+  globally consistent tracker can match without reproducing that drift.
 - **Fixed-cell datasets are a no-go on current data.** The 20 fixed-cell
   YAMGripper / `umiSample` datasets need three inputs from Starpilot (wrist
   intrinsics; ≥200–300 Hz raw IMU; 16-bit metric depth or calibrated
   base-camera extrinsics) before Route D+ can run there. This package covers
   the mobile rig only.
 - **Worst window.** `ep1 B [300,450)` (a one-second occlusion) scores
-  33.9 mm mean / 120.7 mm max. The 18.6 mm headline is a mean over 12
-  windows, not a per-window guarantee.
+  29.9 mm mean for Route F+ (33.9 mm mean / 120.7 mm max for Route D+).
+  The headline numbers are means over 12 windows, not per-window
+  guarantees.
 
 ## Provenance
 
@@ -163,3 +238,10 @@ GPU training runs. The full write-up is `WRIST_20MM_ORCA_REPORT.md` (shared
 with Starpilot 2026-12-11) and the paper draft *"Wrist Tracking Under 20 mm
 on the Mobile Rig"* (CoRL 2027 target). Every number in the paper draft was
 checked against the result JSONs in `reference/` and the dense-VO score file.
+Route F was derived 2026-12-12 by a third Antigravity run with the Google
+DeepMind Science Skills bundle loaded (about 2.25 hours), briefed to audit
+Route D+ before building anything; it reproduced D+/C-v1 to 0.00 mm, then
+produced Route F. Its assessment of the skills bundle: modest on ideas,
+decisive on rigor, zero on domain robotics tooling; the literature-search
+skills directly triggered two winning changes (gyro-predicted KLT and
+camera/pose temporal alignment).
