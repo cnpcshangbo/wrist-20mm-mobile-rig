@@ -1,0 +1,1350 @@
+{
+  "tgc_td4": {
+    "A": {
+      "t_gc_mm": [
+        85.27,
+        -6.29,
+        20.07
+      ],
+      "sampson_px": 0.539,
+      "n_pairs": 43
+    },
+    "B": {
+      "t_gc_mm": [
+        -1.25,
+        83.2,
+        2.23
+      ],
+      "sampson_px": 0.947,
+      "n_pairs": 41
+    }
+  },
+  "exps": {
+    "H_td4_w600": {
+      "cfg": {
+        "b": "orca",
+        "vggt": true,
+        "w_acc": 600.0,
+        "hub": 2.0,
+        "vsig": 0.035,
+        "st0": false
+      },
+      "4arm_mean_mm": 17.42,
+      "4arm_mean_ps1_mm": 17.4,
+      "pooled_mean_mm": 17.61,
+      "pooled_rms_mm": 23.59,
+      "4arm_rms_mm": 22.22,
+      "4arm_med_mm": 13.75,
+      "wins_lt_20": 9,
+      "best_win_mm": 10.32,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 16.49,
+          "mean_ps1_mm": 16.49,
+          "rms_mm": 19.49,
+          "med_mm": 15.23,
+          "rot_med_deg": 0.69,
+          "tele": 0,
+          "peak_speed_mps": 0.895,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 21.76,
+              "mean_ps1_mm": 21.76,
+              "rms_mm": 25.88,
+              "med_mm": 17.31,
+              "p90_mm": 50.28,
+              "max_mm": 53.56,
+              "rot_med_deg": 0.76
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 17.12,
+              "mean_ps1_mm": 17.12,
+              "rms_mm": 20.45,
+              "med_mm": 21.29,
+              "p90_mm": 30.2,
+              "max_mm": 37.19,
+              "rot_med_deg": 0.6
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 16.76,
+              "mean_ps1_mm": 16.76,
+              "rms_mm": 17.34,
+              "med_mm": 17.22,
+              "p90_mm": 21.62,
+              "max_mm": 30.5,
+              "rot_med_deg": 0.6
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 10.32,
+              "mean_ps1_mm": 10.32,
+              "rms_mm": 11.42,
+              "med_mm": 9.49,
+              "p90_mm": 17.12,
+              "max_mm": 22.74,
+              "rot_med_deg": 1.01
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 19.5,
+          "mean_ps1_mm": 19.5,
+          "rms_mm": 29.98,
+          "med_mm": 11.63,
+          "rot_med_deg": 1.14,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 33.13,
+              "mean_ps1_mm": 33.13,
+              "rms_mm": 50.35,
+              "med_mm": 10.75,
+              "p90_mm": 100.28,
+              "max_mm": 110.26,
+              "rot_med_deg": 0.99
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 19.51,
+              "mean_ps1_mm": 19.51,
+              "rms_mm": 23.39,
+              "med_mm": 13.88,
+              "p90_mm": 44.1,
+              "max_mm": 49.03,
+              "rot_med_deg": 1.32
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 12.15,
+              "mean_ps1_mm": 12.15,
+              "rms_mm": 16.4,
+              "med_mm": 6.34,
+              "p90_mm": 32.23,
+              "max_mm": 35.5,
+              "rot_med_deg": 1.26
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 13.19,
+              "mean_ps1_mm": 13.19,
+              "rms_mm": 15.63,
+              "med_mm": 10.4,
+              "p90_mm": 28.32,
+              "max_mm": 36.31,
+              "rot_med_deg": 1.18
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 17.7,
+          "mean_ps1_mm": 17.7,
+          "rms_mm": 21.34,
+          "med_mm": 14.0,
+          "rot_med_deg": 0.97,
+          "tele": 0,
+          "peak_speed_mps": 1.03,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 16.35,
+              "mean_ps1_mm": 16.35,
+              "rms_mm": 18.74,
+              "med_mm": 15.91,
+              "p90_mm": 30.21,
+              "max_mm": 31.32,
+              "rot_med_deg": 1.5
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 19.05,
+              "mean_ps1_mm": 19.05,
+              "rms_mm": 23.66,
+              "med_mm": 12.02,
+              "p90_mm": 38.89,
+              "max_mm": 52.05,
+              "rot_med_deg": 0.65
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 15.98,
+          "mean_ps1_mm": 15.92,
+          "rms_mm": 18.08,
+          "med_mm": 14.13,
+          "rot_med_deg": 0.69,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 20.32,
+              "mean_ps1_mm": 20.52,
+              "rms_mm": 22.42,
+              "med_mm": 20.55,
+              "p90_mm": 31.51,
+              "max_mm": 34.1,
+              "rot_med_deg": 0.93
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 11.65,
+              "mean_ps1_mm": 11.65,
+              "rms_mm": 12.31,
+              "med_mm": 12.34,
+              "p90_mm": 17.66,
+              "max_mm": 18.3,
+              "rot_med_deg": 0.46
+            }
+          ]
+        }
+      }
+    },
+    "H_td4_w700": {
+      "cfg": {
+        "b": "orca",
+        "vggt": true,
+        "w_acc": 700.0,
+        "hub": 2.0,
+        "vsig": 0.035,
+        "st0": false
+      },
+      "4arm_mean_mm": 16.88,
+      "4arm_mean_ps1_mm": 16.87,
+      "pooled_mean_mm": 17.1,
+      "pooled_rms_mm": 22.19,
+      "4arm_rms_mm": 21.12,
+      "4arm_med_mm": 13.21,
+      "wins_lt_20": 10,
+      "best_win_mm": 10.58,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 16.29,
+          "mean_ps1_mm": 16.29,
+          "rms_mm": 19.08,
+          "med_mm": 15.32,
+          "rot_med_deg": 0.7,
+          "tele": 0,
+          "peak_speed_mps": 0.886,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 21.16,
+              "mean_ps1_mm": 21.16,
+              "rms_mm": 24.87,
+              "med_mm": 17.15,
+              "p90_mm": 47.36,
+              "max_mm": 50.69,
+              "rot_med_deg": 0.76
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 16.99,
+              "mean_ps1_mm": 16.99,
+              "rms_mm": 20.27,
+              "med_mm": 20.64,
+              "p90_mm": 29.74,
+              "max_mm": 36.02,
+              "rot_med_deg": 0.6
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 16.44,
+              "mean_ps1_mm": 16.44,
+              "rms_mm": 17.09,
+              "med_mm": 16.73,
+              "p90_mm": 21.76,
+              "max_mm": 28.68,
+              "rot_med_deg": 0.61
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 10.58,
+              "mean_ps1_mm": 10.58,
+              "rms_mm": 11.63,
+              "med_mm": 9.69,
+              "p90_mm": 17.12,
+              "max_mm": 22.71,
+              "rot_med_deg": 1.02
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 18.8,
+          "mean_ps1_mm": 18.8,
+          "rms_mm": 27.39,
+          "med_mm": 11.83,
+          "rot_med_deg": 1.15,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 29.87,
+              "mean_ps1_mm": 29.87,
+              "rms_mm": 44.06,
+              "med_mm": 10.79,
+              "p90_mm": 85.98,
+              "max_mm": 94.44,
+              "rot_med_deg": 1.0
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 19.05,
+              "mean_ps1_mm": 19.05,
+              "rms_mm": 22.56,
+              "med_mm": 13.84,
+              "p90_mm": 41.87,
+              "max_mm": 46.46,
+              "rot_med_deg": 1.31
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 12.11,
+              "mean_ps1_mm": 12.11,
+              "rms_mm": 16.33,
+              "med_mm": 6.28,
+              "p90_mm": 32.24,
+              "max_mm": 35.72,
+              "rot_med_deg": 1.29
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 14.17,
+              "mean_ps1_mm": 14.17,
+              "rms_mm": 16.85,
+              "med_mm": 10.76,
+              "p90_mm": 30.98,
+              "max_mm": 37.92,
+              "rot_med_deg": 1.19
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 16.71,
+          "mean_ps1_mm": 16.71,
+          "rms_mm": 20.24,
+          "med_mm": 11.66,
+          "rot_med_deg": 0.97,
+          "tele": 0,
+          "peak_speed_mps": 1.03,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 15.65,
+              "mean_ps1_mm": 15.65,
+              "rms_mm": 18.03,
+              "med_mm": 15.16,
+              "p90_mm": 29.33,
+              "max_mm": 30.12,
+              "rot_med_deg": 1.49
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 17.77,
+              "mean_ps1_mm": 17.77,
+              "rms_mm": 22.22,
+              "med_mm": 9.24,
+              "p90_mm": 35.77,
+              "max_mm": 49.52,
+              "rot_med_deg": 0.66
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 15.72,
+          "mean_ps1_mm": 15.66,
+          "rms_mm": 17.78,
+          "med_mm": 14.03,
+          "rot_med_deg": 0.69,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 19.89,
+              "mean_ps1_mm": 20.1,
+              "rms_mm": 21.98,
+              "med_mm": 19.97,
+              "p90_mm": 31.24,
+              "max_mm": 33.41,
+              "rot_med_deg": 0.94
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 11.55,
+              "mean_ps1_mm": 11.55,
+              "rms_mm": 12.21,
+              "med_mm": 12.26,
+              "p90_mm": 17.54,
+              "max_mm": 18.17,
+              "rot_med_deg": 0.46
+            }
+          ]
+        }
+      }
+    },
+    "H_td4_recalTgc_w600": {
+      "cfg": {
+        "b": "recal",
+        "vggt": true,
+        "w_acc": 600.0,
+        "hub": 2.0,
+        "vsig": 0.035,
+        "st0": false
+      },
+      "4arm_mean_mm": 18.33,
+      "4arm_mean_ps1_mm": 18.32,
+      "pooled_mean_mm": 18.1,
+      "pooled_rms_mm": 23.96,
+      "4arm_rms_mm": 23.09,
+      "4arm_med_mm": 15.01,
+      "wins_lt_20": 8,
+      "best_win_mm": 9.24,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 16.05,
+          "mean_ps1_mm": 16.05,
+          "rms_mm": 19.07,
+          "med_mm": 14.5,
+          "rot_med_deg": 0.71,
+          "tele": 0,
+          "peak_speed_mps": 0.902,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 22.47,
+              "mean_ps1_mm": 22.47,
+              "rms_mm": 26.06,
+              "med_mm": 19.44,
+              "p90_mm": 48.55,
+              "max_mm": 51.45,
+              "rot_med_deg": 0.76
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 16.51,
+              "mean_ps1_mm": 16.51,
+              "rms_mm": 19.73,
+              "med_mm": 19.33,
+              "p90_mm": 30.05,
+              "max_mm": 36.73,
+              "rot_med_deg": 0.6
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 15.98,
+              "mean_ps1_mm": 15.98,
+              "rms_mm": 16.73,
+              "med_mm": 15.75,
+              "p90_mm": 21.15,
+              "max_mm": 33.58,
+              "rot_med_deg": 0.59
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 9.24,
+              "mean_ps1_mm": 9.24,
+              "rms_mm": 10.28,
+              "med_mm": 8.8,
+              "p90_mm": 15.86,
+              "max_mm": 20.25,
+              "rot_med_deg": 1.04
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 19.2,
+          "mean_ps1_mm": 19.2,
+          "rms_mm": 29.61,
+          "med_mm": 11.9,
+          "rot_med_deg": 1.29,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 31.33,
+              "mean_ps1_mm": 31.33,
+              "rms_mm": 49.28,
+              "med_mm": 9.64,
+              "p90_mm": 100.32,
+              "max_mm": 119.21,
+              "rot_med_deg": 1.19
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 19.05,
+              "mean_ps1_mm": 19.05,
+              "rms_mm": 22.6,
+              "med_mm": 13.8,
+              "p90_mm": 41.59,
+              "max_mm": 47.01,
+              "rot_med_deg": 1.4
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 12.1,
+              "mean_ps1_mm": 12.1,
+              "rms_mm": 17.16,
+              "med_mm": 6.05,
+              "p90_mm": 35.12,
+              "max_mm": 40.52,
+              "rot_med_deg": 1.58
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 14.3,
+              "mean_ps1_mm": 14.3,
+              "rms_mm": 16.54,
+              "med_mm": 10.7,
+              "p90_mm": 28.4,
+              "max_mm": 34.47,
+              "rot_med_deg": 1.25
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 21.12,
+          "mean_ps1_mm": 21.12,
+          "rms_mm": 23.87,
+          "med_mm": 19.83,
+          "rot_med_deg": 0.98,
+          "tele": 0,
+          "peak_speed_mps": 1.03,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 22.87,
+              "mean_ps1_mm": 22.87,
+              "rms_mm": 23.82,
+              "med_mm": 22.9,
+              "p90_mm": 33.46,
+              "max_mm": 34.71,
+              "rot_med_deg": 1.49
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 19.36,
+              "mean_ps1_mm": 19.36,
+              "rms_mm": 23.91,
+              "med_mm": 12.8,
+              "p90_mm": 41.26,
+              "max_mm": 47.02,
+              "rot_med_deg": 0.66
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 16.97,
+          "mean_ps1_mm": 16.91,
+          "rms_mm": 19.83,
+          "med_mm": 13.81,
+          "rot_med_deg": 0.66,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 22.95,
+              "mean_ps1_mm": 23.29,
+              "rms_mm": 25.48,
+              "med_mm": 24.11,
+              "p90_mm": 35.93,
+              "max_mm": 38.01,
+              "rot_med_deg": 0.86
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 10.99,
+              "mean_ps1_mm": 10.99,
+              "rms_mm": 11.73,
+              "med_mm": 11.62,
+              "p90_mm": 16.75,
+              "max_mm": 17.38,
+              "rot_med_deg": 0.44
+            }
+          ]
+        }
+      }
+    },
+    "P_td4_w700": {
+      "cfg": {
+        "b": "orca",
+        "vggt": false,
+        "w_acc": 700.0,
+        "hub": 2.0,
+        "vsig": 0.0,
+        "st0": true
+      },
+      "4arm_mean_mm": 20.16,
+      "4arm_mean_ps1_mm": 20.18,
+      "pooled_mean_mm": 20.34,
+      "pooled_rms_mm": 29.03,
+      "4arm_rms_mm": 26.51,
+      "4arm_med_mm": 14.29,
+      "wins_lt_20": 6,
+      "best_win_mm": 9.14,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 16.47,
+          "mean_ps1_mm": 16.47,
+          "rms_mm": 18.56,
+          "med_mm": 14.86,
+          "rot_med_deg": 0.69,
+          "tele": 0,
+          "peak_speed_mps": 0.878,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 20.3,
+              "mean_ps1_mm": 20.3,
+              "rms_mm": 21.93,
+              "med_mm": 20.43,
+              "p90_mm": 33.36,
+              "max_mm": 37.52,
+              "rot_med_deg": 0.74
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 20.48,
+              "mean_ps1_mm": 20.48,
+              "rms_mm": 22.72,
+              "med_mm": 22.6,
+              "p90_mm": 32.69,
+              "max_mm": 36.93,
+              "rot_med_deg": 0.61
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 15.94,
+              "mean_ps1_mm": 15.94,
+              "rms_mm": 16.78,
+              "med_mm": 16.43,
+              "p90_mm": 21.55,
+              "max_mm": 33.06,
+              "rot_med_deg": 0.58
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 9.14,
+              "mean_ps1_mm": 9.14,
+              "rms_mm": 9.96,
+              "med_mm": 9.18,
+              "p90_mm": 13.24,
+              "max_mm": 18.45,
+              "rot_med_deg": 1.02
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 24.97,
+          "mean_ps1_mm": 24.97,
+          "rms_mm": 39.8,
+          "med_mm": 12.21,
+          "rot_med_deg": 1.16,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 36.84,
+              "mean_ps1_mm": 36.84,
+              "rms_mm": 56.95,
+              "med_mm": 10.96,
+              "p90_mm": 114.39,
+              "max_mm": 123.97,
+              "rot_med_deg": 1.01
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 32.85,
+              "mean_ps1_mm": 32.85,
+              "rms_mm": 47.18,
+              "med_mm": 13.87,
+              "p90_mm": 101.15,
+              "max_mm": 105.39,
+              "rot_med_deg": 1.43
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 16.94,
+              "mean_ps1_mm": 16.94,
+              "rms_mm": 23.65,
+              "med_mm": 7.55,
+              "p90_mm": 44.11,
+              "max_mm": 55.43,
+              "rot_med_deg": 1.51
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 13.26,
+              "mean_ps1_mm": 13.26,
+              "rms_mm": 17.52,
+              "med_mm": 6.91,
+              "p90_mm": 32.55,
+              "max_mm": 43.06,
+              "rot_med_deg": 1.17
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 23.2,
+          "mean_ps1_mm": 23.2,
+          "rms_mm": 29.38,
+          "med_mm": 15.82,
+          "rot_med_deg": 0.89,
+          "tele": 0,
+          "peak_speed_mps": 1.087,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 16.57,
+              "mean_ps1_mm": 16.57,
+              "rms_mm": 18.59,
+              "med_mm": 15.67,
+              "p90_mm": 29.37,
+              "max_mm": 29.93,
+              "rot_med_deg": 1.5
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 29.83,
+              "mean_ps1_mm": 29.83,
+              "rms_mm": 37.16,
+              "med_mm": 18.88,
+              "p90_mm": 59.22,
+              "max_mm": 63.45,
+              "rot_med_deg": 0.63
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 15.98,
+          "mean_ps1_mm": 16.09,
+          "rms_mm": 18.31,
+          "med_mm": 14.28,
+          "rot_med_deg": 0.67,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 20.16,
+              "mean_ps1_mm": 20.7,
+              "rms_mm": 22.7,
+              "med_mm": 19.51,
+              "p90_mm": 34.04,
+              "max_mm": 35.01,
+              "rot_med_deg": 0.88
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 11.81,
+              "mean_ps1_mm": 11.81,
+              "rms_mm": 12.47,
+              "med_mm": 12.53,
+              "p90_mm": 17.87,
+              "max_mm": 18.5,
+              "rot_med_deg": 0.47
+            }
+          ]
+        }
+      }
+    },
+    "P_td4_w850": {
+      "cfg": {
+        "b": "orca",
+        "vggt": false,
+        "w_acc": 850.0,
+        "hub": 2.0,
+        "vsig": 0.0,
+        "st0": true
+      },
+      "4arm_mean_mm": 19.43,
+      "4arm_mean_ps1_mm": 19.45,
+      "pooled_mean_mm": 19.64,
+      "pooled_rms_mm": 28.03,
+      "4arm_rms_mm": 25.61,
+      "4arm_med_mm": 13.9,
+      "wins_lt_20": 7,
+      "best_win_mm": 8.97,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 16.22,
+          "mean_ps1_mm": 16.22,
+          "rms_mm": 18.33,
+          "med_mm": 14.74,
+          "rot_med_deg": 0.71,
+          "tele": 0,
+          "peak_speed_mps": 0.873,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 20.28,
+              "mean_ps1_mm": 20.28,
+              "rms_mm": 21.93,
+              "med_mm": 19.21,
+              "p90_mm": 34.14,
+              "max_mm": 37.66,
+              "rot_med_deg": 0.77
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 20.03,
+              "mean_ps1_mm": 20.03,
+              "rms_mm": 22.27,
+              "med_mm": 21.08,
+              "p90_mm": 32.13,
+              "max_mm": 36.25,
+              "rot_med_deg": 0.63
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 15.59,
+              "mean_ps1_mm": 15.59,
+              "rms_mm": 16.48,
+              "med_mm": 15.8,
+              "p90_mm": 21.3,
+              "max_mm": 32.68,
+              "rot_med_deg": 0.57
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 8.97,
+              "mean_ps1_mm": 8.97,
+              "rms_mm": 9.81,
+              "med_mm": 8.9,
+              "p90_mm": 12.99,
+              "max_mm": 18.23,
+              "rot_med_deg": 1.01
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 23.91,
+          "mean_ps1_mm": 23.91,
+          "rms_mm": 38.35,
+          "med_mm": 12.05,
+          "rot_med_deg": 1.15,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 36.98,
+              "mean_ps1_mm": 36.98,
+              "rms_mm": 57.33,
+              "med_mm": 11.15,
+              "p90_mm": 118.8,
+              "max_mm": 127.79,
+              "rot_med_deg": 1.01
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 30.98,
+              "mean_ps1_mm": 30.98,
+              "rms_mm": 43.38,
+              "med_mm": 13.84,
+              "p90_mm": 91.53,
+              "max_mm": 95.79,
+              "rot_med_deg": 1.43
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 16.29,
+              "mean_ps1_mm": 16.29,
+              "rms_mm": 22.56,
+              "med_mm": 7.71,
+              "p90_mm": 43.09,
+              "max_mm": 50.13,
+              "rot_med_deg": 1.35
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 11.4,
+              "mean_ps1_mm": 11.4,
+              "rms_mm": 14.3,
+              "med_mm": 6.9,
+              "p90_mm": 26.05,
+              "max_mm": 33.99,
+              "rot_med_deg": 1.16
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 21.99,
+          "mean_ps1_mm": 21.99,
+          "rms_mm": 27.97,
+          "med_mm": 14.67,
+          "rot_med_deg": 0.89,
+          "tele": 0,
+          "peak_speed_mps": 1.03,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 15.73,
+              "mean_ps1_mm": 15.73,
+              "rms_mm": 17.91,
+              "med_mm": 14.67,
+              "p90_mm": 28.79,
+              "max_mm": 29.46,
+              "rot_med_deg": 1.5
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 28.26,
+              "mean_ps1_mm": 28.26,
+              "rms_mm": 35.27,
+              "med_mm": 15.51,
+              "p90_mm": 55.0,
+              "max_mm": 58.09,
+              "rot_med_deg": 0.72
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 15.6,
+          "mean_ps1_mm": 15.69,
+          "rms_mm": 17.8,
+          "med_mm": 14.12,
+          "rot_med_deg": 0.68,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 19.52,
+              "mean_ps1_mm": 20.02,
+              "rms_mm": 21.94,
+              "med_mm": 18.39,
+              "p90_mm": 32.85,
+              "max_mm": 33.97,
+              "rot_med_deg": 0.96
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 11.67,
+              "mean_ps1_mm": 11.67,
+              "rms_mm": 12.34,
+              "med_mm": 12.4,
+              "p90_mm": 17.73,
+              "max_mm": 18.32,
+              "rot_med_deg": 0.47
+            }
+          ]
+        }
+      }
+    },
+    "P_td4_recalTgc_w700": {
+      "cfg": {
+        "b": "recal",
+        "vggt": false,
+        "w_acc": 700.0,
+        "hub": 2.0,
+        "vsig": 0.0,
+        "st0": true
+      },
+      "4arm_mean_mm": 20.89,
+      "4arm_mean_ps1_mm": 20.93,
+      "pooled_mean_mm": 21.26,
+      "pooled_rms_mm": 31.71,
+      "4arm_rms_mm": 28.51,
+      "4arm_med_mm": 13.95,
+      "wins_lt_20": 6,
+      "best_win_mm": 8.41,
+      "teleports": 0,
+      "arms": {
+        "ep1_A": {
+          "mean_mm": 17.86,
+          "mean_ps1_mm": 17.86,
+          "rms_mm": 20.69,
+          "med_mm": 15.24,
+          "rot_med_deg": 0.7,
+          "tele": 0,
+          "peak_speed_mps": 0.899,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 24.96,
+              "mean_ps1_mm": 24.96,
+              "rms_mm": 26.87,
+              "med_mm": 26.34,
+              "p90_mm": 37.8,
+              "max_mm": 41.98,
+              "rot_med_deg": 0.72
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 21.87,
+              "mean_ps1_mm": 21.87,
+              "rms_mm": 24.76,
+              "med_mm": 23.34,
+              "p90_mm": 37.03,
+              "max_mm": 44.49,
+              "rot_med_deg": 0.64
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 16.21,
+              "mean_ps1_mm": 16.21,
+              "rms_mm": 17.15,
+              "med_mm": 16.39,
+              "p90_mm": 22.89,
+              "max_mm": 32.88,
+              "rot_med_deg": 0.61
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 8.41,
+              "mean_ps1_mm": 8.41,
+              "rms_mm": 9.08,
+              "med_mm": 8.23,
+              "p90_mm": 12.47,
+              "max_mm": 17.14,
+              "rot_med_deg": 1.05
+            }
+          ]
+        },
+        "ep1_B": {
+          "mean_mm": 26.15,
+          "mean_ps1_mm": 26.15,
+          "rms_mm": 44.16,
+          "med_mm": 11.98,
+          "rot_med_deg": 1.25,
+          "tele": 0,
+          "peak_speed_mps": 0.811,
+          "windows": [
+            {
+              "win": [
+                300,
+                450
+              ],
+              "mean_mm": 39.8,
+              "mean_ps1_mm": 39.8,
+              "rms_mm": 65.19,
+              "med_mm": 9.59,
+              "p90_mm": 134.9,
+              "max_mm": 154.45,
+              "rot_med_deg": 1.21
+            },
+            {
+              "win": [
+                900,
+                1050
+              ],
+              "mean_mm": 33.37,
+              "mean_ps1_mm": 33.37,
+              "rms_mm": 49.82,
+              "med_mm": 13.83,
+              "p90_mm": 110.59,
+              "max_mm": 120.02,
+              "rot_med_deg": 1.49
+            },
+            {
+              "win": [
+                1500,
+                1650
+              ],
+              "mean_mm": 13.79,
+              "mean_ps1_mm": 13.79,
+              "rms_mm": 18.58,
+              "med_mm": 7.18,
+              "p90_mm": 35.97,
+              "max_mm": 40.39,
+              "rot_med_deg": 1.35
+            },
+            {
+              "win": [
+                2100,
+                2250
+              ],
+              "mean_mm": 17.65,
+              "mean_ps1_mm": 17.65,
+              "rms_mm": 26.89,
+              "med_mm": 6.99,
+              "p90_mm": 52.13,
+              "max_mm": 79.2,
+              "rot_med_deg": 1.18
+            }
+          ]
+        },
+        "ep2_A": {
+          "mean_mm": 23.32,
+          "mean_ps1_mm": 23.32,
+          "rms_mm": 30.32,
+          "med_mm": 14.55,
+          "rot_med_deg": 0.91,
+          "tele": 0,
+          "peak_speed_mps": 1.209,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 15.12,
+              "mean_ps1_mm": 15.12,
+              "rms_mm": 17.28,
+              "med_mm": 14.08,
+              "p90_mm": 28.02,
+              "max_mm": 28.78,
+              "rot_med_deg": 1.47
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 31.52,
+              "mean_ps1_mm": 31.52,
+              "rms_mm": 39.24,
+              "med_mm": 20.54,
+              "p90_mm": 62.27,
+              "max_mm": 67.36,
+              "rot_med_deg": 0.66
+            }
+          ]
+        },
+        "ep2_B": {
+          "mean_mm": 16.22,
+          "mean_ps1_mm": 16.38,
+          "rms_mm": 18.89,
+          "med_mm": 14.02,
+          "rot_med_deg": 0.68,
+          "tele": 0,
+          "peak_speed_mps": 0.747,
+          "windows": [
+            {
+              "win": [
+                100,
+                250
+              ],
+              "mean_mm": 21.2,
+              "mean_ps1_mm": 21.93,
+              "rms_mm": 23.87,
+              "med_mm": 21.39,
+              "p90_mm": 35.16,
+              "max_mm": 36.16,
+              "rot_med_deg": 0.87
+            },
+            {
+              "win": [
+                350,
+                500
+              ],
+              "mean_mm": 11.24,
+              "mean_ps1_mm": 11.24,
+              "rms_mm": 11.99,
+              "med_mm": 11.93,
+              "p90_mm": 17.14,
+              "max_mm": 17.76,
+              "rot_med_deg": 0.43
+            }
+          ]
+        }
+      }
+    }
+  }
+}
