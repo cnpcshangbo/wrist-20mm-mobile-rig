@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this code or the pre-registered evaluation protocol, please cite it as below."
+title: "Wrist Tracking Under 20 mm on a UMI-Class Handheld Rig"
+abstract: "Gap-bridging visual-inertial wrist tracking for UMI-style handheld grippers: online Foerstner VCE adaptive accelerometer weighting plus joint self-calibration, 11.515 mm mean error pure CPU under pre-registered evaluation; pooled 16.22 mm across three public episodes."
+authors:
+  - family-names: Shang
+    given-names: Bo
+    affiliation: "University of Maryland, College Park"
+repository-code: "https://github.com/cnpcshangbo/wrist-20mm-mobile-rig"
+license: MIT
+version: "1.0.0"
+date-released: "2026-12-15"
+keywords:
+  - visual-inertial odometry
+  - variance component estimation
+  - UMI
+  - wrist tracking
+  - pre-registration

@@ -1,18 +1,66 @@
-# Wrist Tracking Under 20 mm on the Mobile Rig — Reproduction Package
+# Wrist Tracking Under 20 mm on a UMI-Class Handheld Rig
 
-Reproduction package for **Route D-CPU / Route D+** (Arm D, 2026-12-14/15:
-online Förstner VCE + joint self-calibration, pre-registered),
-**Route H-CPU / Route H+** (Arm A, 2026-12-14: online Förstner VCE,
-pre-registered), **Route G-CPU / Route G+** (2026-12-14
-validation-selected refinement), **Route F+ / Route F-CPU** (2026-12-12),
-the original **Route D+** (2026-12-11, gyro-locked, locally anchored
-visual-inertial wrist tracking — not to be confused with Arm D's D+ above)
-and **Route C-v1** (pure-CPU baseline) from
-the paper draft *"Wrist Tracking Under 20 mm on the Mobile Rig: A
-Reproducible Diagnosis, Baseline, and Evaluation Protocol for UMI-Style Hand
-Tracking"* (target: CoRL 2027; Overleaf draft, December 2026).
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](requirements.txt)
+[![Pre-registered](https://img.shields.io/badge/evaluation-pre--registered-green.svg)](PREREGISTRATION_D.md)
 
-Public home: https://github.com/cnpcshangbo/wrist-20mm-mobile-rig
+**11.5 mm mean wrist-pose error, pure CPU, no neural network** — gap-bridging
+visual-inertial tracking for UMI-style handheld grippers, with the IMU weight
+estimated **online per window** (Foerstner variance component estimation) so
+corrupted windows automatically down-weight the accelerometer. Pre-registered
+evaluation, selection-bias audited, clean-checkout reproducible.
+Pooled across all three public episodes: **16.2 mm** (calibration quality on
+short takes is the bottleneck — see [Generalization and limits](#generalization-and-limits-arms-eh-2026-12-15)).
+
+[Research note](https://cnpcshangbo.github.io/posts/2026/12/wrist-20mm-mobile-rig/) |
+[Paper draft](#citation) (CoRL 2027 target) |
+[Arm reports E-H](reports/) |
+[Demo](#one-click-demo-synthetic-mechanism-isolation) |
+[Reproduce](#reproduce-the-headline-numbers)
+
+![Method diagram](assets/method_diagram.png)
+
+![Per-window holdout errors](assets/route_d_per_window.png)
+
+## Results at a glance
+
+| Setting | Result | Reference |
+|---|---|---|
+| **Route D-CPU** (VCE + joint self-calibration, pure CPU) | **11.515 mm**, 11/12 windows < 20 mm | `mobile_umi_test_3`, 12x5 s holdout, pre-registered |
+| Route D+ (cached VGGT hybrid) | 11.389 mm, 12/12 < 20 mm | same protocol |
+| Failure window `ep1 B [1500,1650)` | 36.51 -> **8.38 mm** | gyro-bridge tilt corruption, recovered by VCE |
+| Pooled, 3 public episodes (18 windows) | **16.22 mm**, 14/18 < 20 mm | incl. unseen ep0 frozen at 25.618 mm |
+| Second UMI rig (TRUMI, VCE ablation) | **14.43** vs 15.52/16.06 mm fixed | blowup window 45.81 -> 26.85 mm |
+| EuRoC MH_02-05 (clean VIO) | VCE **loses**: 0.0973 vs 0.0899 m | method is UMI-rig-specific, by design |
+| Off-the-shelf SLAM/VO, same protocol | 60-77 mm | COLMAP / Basalt / ORB-SLAM3 / dense VO |
+
+## One-click demo (synthetic mechanism isolation)
+
+```bash
+pip install numpy matplotlib
+python3 demo.py            # writes demo_output.png
+```
+
+![Demo output](assets/demo_output.png)
+
+`demo.py` isolates the core mechanism in a small synthetic gap-bridging
+problem (no dataset needed): with a fixed tuned accelerometer weight, a
+tilt-corrupted window sags to 233 mm; online VCE detects the corruption from
+residuals and recovers it to ~22 mm, while matching the fixed weight on the
+clean window. It proves the weight-adaptation mechanism only — the 11.515 mm
+headline needs the real data and full pipeline below.
+
+## Data access
+
+The tracking data belongs to **Starpilot** and is **not redistributed** in
+this repo (code and reference scores only). Public samples are on Hugging
+Face (`starpilot-ai/mobile_umi_test_3`, `starpilot-ai/starpilot-mobile-umi-samples`;
+declared `license: other` — check Starpilot's terms before redistributing
+anything derived from them). Download and layout instructions are in
+[Data](#data-not-included--download-from-hugging-face) below. No trajectory
+visualizations derived from Starpilot data are published here.
+
+---
 
 ## Headline result (reference outputs in `reference/`)
 
@@ -605,6 +653,26 @@ adopted.
   above 20 mm; D+ (cached VGGT) brings it to 17.52 mm and is 12/12
   under the bar. The headline numbers are means over 12 windows, not
   per-window guarantees.
+
+## Citation
+
+```bibtex
+@misc{shang2026wrist,
+  author       = {Shang, Bo},
+  title        = {Wrist Tracking Under 20 mm on the Mobile Rig: A
+                  Reproducible Diagnosis, Baseline, and Evaluation
+                  Protocol for UMI-Style Hand Tracking},
+  year         = {2026},
+  howpublished = {\url{https://github.com/cnpcshangbo/wrist-20mm-mobile-rig}},
+  note         = {Paper draft targeting CoRL 2027; code and
+                  pre-registered reference scores in this repository}
+}
+```
+
+## License
+
+MIT — see [LICENSE](LICENSE). The license covers this code only, not the
+Starpilot data (see Data access above).
 
 ## Provenance
 

@@ -1,0 +1,25 @@
+# Conda environment matching requirements.txt (reference run: Python 3.12.16).
+# Torch is only needed for the VGGT hybrid routes; Route D-CPU is pure CPU
+# and needs only numpy/scipy/opencv/pyarrow/matplotlib.
+name: wrist-20mm
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.12
+  - pip
+  - pip:
+      - numpy==2.2.6
+      - scipy==1.18.1
+      - opencv-python==5.1.0.95
+      - pyarrow==26.0.1
+      - matplotlib==3.11.2
+      - pillow==13.0.0
+      - tqdm==4.70.1
+      - huggingface_hub
+      # Hybrid (VGGT) routes only; install torch from the CUDA index
+      # matching your machine, see requirements.txt:
+      # - torch==2.15.0
+      # - safetensors==0.8.0
+      # - einops==0.8.2
+      # - transformers==5.22.2
