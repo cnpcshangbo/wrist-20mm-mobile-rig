@@ -1,6 +1,7 @@
 # Wrist Tracking Under 20 mm on the Mobile Rig — Reproduction Package
 
-Reproduction package for **Route F+ / Route F-CPU** (2026-12-12 refinement),
+Reproduction package for **Route G-CPU / Route G+** (2026-12-14
+validation-selected refinement), **Route F+ / Route F-CPU** (2026-12-12),
 **Route D+** (gyro-locked, locally anchored visual-inertial wrist tracking)
 and **Route C-v1** (pure-CPU baseline) from
 the paper draft *"Wrist Tracking Under 20 mm on the Mobile Rig: A
@@ -14,8 +15,17 @@ account): https://github.com/cnpcshangbo/wrist-20mm-mobile-rig
 
 | Method | 4-arm mean | 4-arm median | Best window | Notes |
 |---|---:|---:|---:|---|
-| **Route F+ (`route_f_tdcam_final.py`, hybrid)** | **16.9 mm** | 13.2 mm | — | 16.3 / 18.8 / 16.7 / 15.7 mm per arm; 10/12 windows < 20 mm; 0 teleports. See "Route F refinement" below |
-| **Route F-CPU (`route_f_tdcam_final.py`, pure CPU)** | **19.4 mm** | 13.9 mm | — | **Under the 20 mm bar with no neural network and no GPU**; 7/12 windows < 20 mm; 0 teleports |
+| **Route G-CPU (`val_route_f.py`, pure CPU)** | **13.9 mm** | 10.2 mm | 7.7 mm | **Best route, no neural network and no GPU**; 13.2 / 18.8 / 12.0 / 11.6 mm per arm; pooled 14.6 mm; 10/12 windows < 20 mm; 0 teleports. Config chosen on validation windows only, pre-registered. See "Route G" below |
+| **Route G+ (`val_route_f.py`, hybrid)** | **14.2 mm** | 11.3 mm | 7.9 mm | Cached VGGT-1B; 13.4 / 19.3 / 12.4 / 11.9 mm per arm; pooled 14.9 mm; 10/12 windows < 20 mm; 0 teleports |
+| Route F+ (`route_f_tdcam_final.py`, hybrid) * | 16.9 mm | 13.2 mm | — | 16.3 / 18.8 / 16.7 / 15.7 mm per arm; 10/12 windows < 20 mm; 0 teleports. See "Route F refinement" below |
+| Route F-CPU (`route_f_tdcam_final.py`, pure CPU) * | 19.4 mm | 13.9 mm | — | Under the 20 mm bar with no neural network and no GPU; 7/12 windows < 20 mm; 0 teleports |
+
+\* Route F configs were selected by scoring ~25 configurations on the same
+12 holdout windows (selection bias). On 8 fresh non-holdout validation
+windows the frozen Route F configs score 23.3 mm (F+) and 22.5 mm (F-CPU) —
+neither clears 20 mm out of sample. Route G exists to fix exactly this; see
+"Route G" below. The Route F numbers themselves reproduce exactly and have
+no data leakage (NaN-poison test, `audit_leakage.py`).
 | Route D+ (`route_d_plus_accel.py`) | **18.6 mm** | 15.1 mm | 12.2 mm | 19.3 / 20.5 / 17.7 / 16.9 mm per arm; 19.0 mm frame-weighted over 1,800 holdout frames; 8/12 windows < 20 mm; 0 teleports |
 | Route C-v1 (`route_c_local_gyro_ba.py`) | 24.8 mm | 16.6 mm | 11.6 mm | Pure CPU, no neural network, no GPU |
 | Dense-VO baseline (prior best) | 68.3 mm | 54.3 mm | 34.2 mm | Same protocol, same anchors |
@@ -46,6 +56,14 @@ strictly from non-holdout frames. See the paper draft and
 | `route_f_self_anchored.py` | Fully self-anchored Route F (zero dataset `Hw`): in-head 15.6/16.9 mm, Local-13s world 19.3 mm. |
 | `verify_tdcam_and_leakage.py` | Adversarial controls: NaN-poison zero-leakage test + (-4 / 0 / +4 ms) clock-offset sign-reversal control. |
 | `reference/route_f_tdcam_final.json` | Reference output of the Route F winning runs (16.88 / 19.43 mm). |
+| `val_common.py` | Route G validation protocol: 8 pseudo-holdout windows carved only from `ep1` non-holdout frames, masking helpers, path configuration. |
+| `val_route_f.py` | Route F solver (unmodified) under a configurable window set (`--windows pseudo` for validation, `--windows real` for the official holdout). **Route G-CPU (13.90 mm) and Route G+ (14.24 mm) are this harness at the pre-registered configs.** |
+| `vggt_pseudo.py` | Runs VGGT-1B (inference only) on the pseudo validation windows to build their VGGT cache. |
+| `analyze_val.py` | Tabulates validation-grid results from `val_route_f.py` pickles (incl. hybrid/CPU fusion check). |
+| `score_real.py` | Scores real-holdout pickles with the exact headline metric definitions. |
+| `audit_leakage.py` | Fourth-arm leakage audit: NaN-poisoned vs clean runs at -4 / 0 / +4 ms, full-precision trajectories captured for exact comparison. |
+| `PREREGISTRATION.md` (+ `.sha256`) | Route G configs as pre-registered before any new config was scored on the real holdout. |
+| `reference/route_g_scores.json` | Reference output of the pre-registered Route G runs (13.90 / 14.24 mm, per-window). |
 | `tgc_sampson.json` | Checked-in hand–eye calibration used by D+ and C-v1 (also regenerable with step 2 below). |
 | `reference/route_d_plus_results.json` | Reference output of Route D+ (18.6 mm). |
 | `reference/route_c_local_ba_results.json` | Reference output of Route C-v1 (24.8 mm). |
@@ -99,8 +117,11 @@ default: the script directory), `WRIST_ORCA_DIR` (where `tgc_sampson.json`
 lives; default: script directory), `WRIST_VGGT_CACHE` (cached VGGT-1B
 outputs for the hybrid runs; default: `$WRIST_WORK_DIR/self-anchored/vggt_cache`),
 and, for `route_f_self_anchored.py`, `WRIST_SELF_ROOT` / `WRIST_SELF_CUBE_DIR`
-(self-produced head-SLAM and cube-pose inputs). No file in this package
-contains a hard-coded machine-specific path.
+(self-produced head-SLAM and cube-pose inputs). The Route G scripts
+(`val_common.py` and friends) use the same variables, plus
+`WRIST_VGGT_PSEUDO_CACHE` for the pseudo-window VGGT cache (default:
+`$WRIST_OUT_DIR/vggt_cache_pseudo`). No file in this package contains a
+hard-coded machine-specific path.
 
 ## Environment
 
@@ -211,6 +232,118 @@ result JSON is identical to `reference/route_f_tdcam_final.json`
 (916 values, 0 differences). The hybrid mode used the cached VGGT-1B
 outputs, as designed; live VGGT inference was not re-run for this check.
 
+Selection-bias asterisk (2026-12-14, fourth arm): the Route F configs above
+were picked by scoring ~25 configurations on these same 12 holdout windows.
+That is not data leakage — the NaN-poison test passes at full precision
+(poisoned vs clean trajectories bit-identical, max |dp| = max |dR| = 0 on
+all 72 window solves; `audit_leakage.py`) — but the headline numbers are
+optimistic: on fresh non-holdout validation windows the frozen configs score
+23.31 mm (F+) and 22.47 mm (F-CPU). The ±4 ms "sign-reversal proof" of the
+camera clock offset also does not hold up as stated: on validation the hybrid
+prefers 0 / -4 ms over +4 ms at Route F weights, and in the well-weighted
+Route G regime the offset moves the result by ≤ 0.5 mm with -4 ms about as
+good as +4 ms. The +4 ms offset is still supported by the independent
+non-holdout Sampson sweep, but the 3.49 mm sign-reversal swing is an
+artifact of under-weighting the IMU, not proof of a physical offset.
+
+## Route G: validation-selected IMU weighting (2026-12-14)
+
+A fourth independent run (Claude Code with the K-Dense Scientific Agent
+Skills bundle) audited Route F, reproduced 16.88 / 19.43 mm exactly
+(0 differing JSON leaves, trajectories identical to 0.0 m), and confirmed
+zero data leakage — then found the selection bias described above and fixed
+the underlying cause.
+
+**Validation protocol.** 8 pseudo-holdout windows (`ep1`
+`[75,225) [600,750) [1200,1350) [1800,1950)`, both grippers) carved only
+from non-holdout frames, with ≥45-frame anchor flanks and 120-frame solver
+margins that never touch a real holdout window; real and pseudo windows are
+both NaN-poisoned before calibration. `ep2` cannot host pseudo windows (its
+non-holdout gaps are ≤100 frames). Caveat: the `T_gc` calibration was fit on
+`ep1` non-holdout frames, which include the pseudo windows; that slightly
+flatters validation but does not bias the relative ranking between configs.
+
+**Finding: the IMU was under-weighted ~20×.** Route F's accelerometer weight
+`w_acc` = 700–850 corresponds to a per-frame accelerometer σ of about
+1.1–1.3 m/s² (σ_a = 900/`w_acc` m/s²). Validation favours σ ≈ 0.045–0.075
+m/s² (`w_acc` 12k–20k). The 0.44–0.65 m/s² non-holdout fit residual that
+motivated the old weights is dominated by ground-truth finite-difference
+noise (a ~0.3 mm pose jitter alone gives ~0.66 m/s²), not by IMU noise.
+Above `w_acc` ≈ 40k the Huber-limited accelerometer factor overwhelms the
+vision and the solve degrades sharply (validation 39–47 mm at 100k).
+
+**Pre-registration.** Two configs were written down (`PREREGISTRATION.md`,
+sha256 alongside it) before any new config was scored on the real holdout,
+then run once: **Route G-CPU** (`td` +4 ms, `w_acc` 20000, no VGGT/GPU;
+validation 12.74 mm) and **Route G+** (`td` 0 ms, `w_acc` 12000, cached
+VGGT; validation 13.81 mm). Route G is the Route F solver with one number
+changed; no solver code was modified.
+
+**Results** (identical 12-window protocol): **G-CPU 13.90 mm**
+(13.17 / 18.84 / 12.02 / 11.57 per arm; pooled 14.60; median 10.23;
+10/12 < 20 mm; 0 teleports) and **G+ 14.24 mm**
+(13.38 / 19.29 / 12.38 / 11.92; pooled 14.94; median 11.27; 10/12;
+0 teleports). Pure CPU is now the best route. The old worst window
+`ep1 B [300,450)` (severe occlusion) improves 29.87 → 12.46 mm (G+) /
+36.98 → 13.41 mm (G-CPU). The validation pick was *not* the holdout optimum
+(`w_acc` 8000 would report 12.86 / 13.26 mm); the headline is the
+pre-registered numbers, and every `w_acc` from 2500 to 20000 beats Route F
+in every mode and at every clock offset, so the gain is not a lucky pick.
+
+**New failure window.** `ep1 B [1500,1650)` gets worse: 12.11 mm (F+) →
+33.31 mm (G+) / 36.51 mm (G-CPU). Cause: a gyro-bridge tilt error (median
+rotation error 5.6°, solver `|dg|` 1.2 m/s² vs ≤0.25 elsewhere) leaking
+gravity into position through the now-strong accelerometer factor. A
+post-hoc fallback rule would report ≈12.6 mm but is unvalidated and is
+**not** claimed.
+
+**Uncertainty.** Paired bootstrap over the 12 windows (20k resamples):
+G-CPU − F-CPU = −5.04 mm pooled, 95% CI [−10.92, +1.17], 9/12 windows
+improved; G+ − F+ = −2.16 mm, CI [−6.74, +3.37]; G-CPU − F+ = −2.50 mm,
+CI [−6.81, +3.24], 11/12 improved. The CIs include 0 because of the single
+failure window; 12 correlated windows cannot settle a 2–5 mm difference.
+That applies to every route's claims in this package, including Route G.
+
+Run it (pin BLAS threads — unpinned, the solver oversubscribes):
+
+```bash
+export OMP_NUM_THREADS=4 OPENBLAS_NUM_THREADS=4 MKL_NUM_THREADS=4
+export WRIST_VGGT_CACHE=/path/to/vggt_cache   # cached VGGT-1B outputs (hybrid mode)
+export WRIST_OUT_DIR=.                        # pickles land here
+
+# Validation grid (pseudo windows; hybrid rows need vggt_pseudo.py first, GPU)
+$PY -u vggt_pseudo.py
+for td in -4 0 4; do $PY -u val_route_f.py --windows pseudo --td $td; done
+# ... wider w_acc grid via --configs / --tag, see PREREGISTRATION.md ...
+$PY analyze_val.py val_pseudo_td*.pkl
+
+# Pre-registered Route G runs on the real holdout (~3 min each, CPU)
+$PY -u val_route_f.py --windows real --td 4 --configs cpu:20000 --tag _G_cpu
+$PY -u val_route_f.py --windows real --td 0 --configs hyb:12000 --tag _G_hyb
+$PY score_real.py val_real_td+4_G_cpu.pkl val_real_td+0_G_hyb.pkl
+# -> G-CPU 13.90 mm, G+ 14.24 mm (reference/route_g_scores.json)
+
+# Leakage audit (poisoned vs clean, -4 / 0 / +4 ms; ~55 min)
+$PY -u audit_leakage.py
+```
+
+Note: `val_route_f.py` loads the cached VGGT outputs for every window even
+in `cpu` mode (the alignment is computed but unused there), so
+`WRIST_VGGT_CACHE` must point at a populated cache for both modes.
+
+Verification status: on 2026-12-14 the exact scripts in this
+package (path-generalized copies, together with the repo's existing
+`route_*.py` modules and `tgc_sampson.json`) were clean-run in an empty
+directory on the lab server. Route G-CPU reproduced **13.90 mm**
+(13.898; per-arm 13.17 / 18.84 / 12.02 / 11.57; pooled 14.60; median 10.23;
+10/12 < 20 mm) and Route G+ reproduced **14.24 mm** (14.242; per-arm
+13.38 / 19.29 / 12.38 / 11.92; pooled 14.94; median 11.27; 10/12), and the
+fresh score JSON is identical to `reference/route_g_scores.json`. The hybrid
+mode used the cached VGGT-1B outputs, as designed; live VGGT inference
+(`vggt_pseudo.py`), the pseudo-window validation grid, and the
+`audit_leakage.py` audit were not re-run for this check — their numbers above
+are the fourth arm's original run.
+
 ## Scope: what this does NOT prove
 
 - **Gap-bridging vs self-anchored.** The 16.9/19.4 mm headline numbers
@@ -225,10 +358,12 @@ outputs, as designed; live VGGT inference was not re-run for this check.
   intrinsics; ≥200–300 Hz raw IMU; 16-bit metric depth or calibrated
   base-camera extrinsics) before Route D+ can run there. This package covers
   the mobile rig only.
-- **Worst window.** `ep1 B [300,450)` (a one-second occlusion) scores
-  29.9 mm mean for Route F+ (33.9 mm mean / 120.7 mm max for Route D+).
-  The headline numbers are means over 12 windows, not per-window
-  guarantees.
+- **Worst window.** For Route G the worst window is `ep1 B [1500,1650)`
+  (gyro-bridge tilt error): 33.3 mm (G+) / 36.5 mm (G-CPU), the one window
+  where Route G is worse than Route F. The old occlusion window
+  `ep1 B [300,450)` scores 29.9 mm for Route F+ and 12.5 / 13.4 mm for
+  G+ / G-CPU. The headline numbers are means over 12 windows, not
+  per-window guarantees.
 
 ## Provenance
 
@@ -244,4 +379,12 @@ Route D+ before building anything; it reproduced D+/C-v1 to 0.00 mm, then
 produced Route F. Its assessment of the skills bundle: modest on ideas,
 decisive on rigor, zero on domain robotics tooling; the literature-search
 skills directly triggered two winning changes (gyro-predicted KLT and
-camera/pose temporal alignment).
+camera/pose temporal alignment). Route G was derived 2026-12-14 by a fourth
+run (Claude Code with the K-Dense Scientific Agent Skills bundle, 177
+skills), briefed to audit Route F: it reproduced Route F exactly, found the
+selection bias via a fresh validation protocol, and produced Route G by
+re-weighting the IMU under pre-registration. Its assessment of that bundle:
+zero on domain tooling, weaker than "modest" on ideas (literature retrieval
+changed no number), and decisive on rigor — the
+`scientific-critical-thinking` skill's selection-bias checklist is what
+turned "re-run and confirm" into the validation protocol.
