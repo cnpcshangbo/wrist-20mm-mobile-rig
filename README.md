@@ -517,6 +517,73 @@ validation runs (the D bootstrap CIs in the clean run did use the
 original Route H result pickle).
 
 
+## Generalization and limits (arms E–H, 2026-12-15)
+
+Four follow-up arms tested whether Route D and its online-VCE component
+generalize beyond `mobile_umi_test_3`. Short version: **the VCE component
+transfers to a second UMI-class rig and recovers the same failure mode
+there; it does not help on clean drone VIO; and absolute accuracy on an
+unseen Starpilot episode is limited by per-episode calibration quality,
+not by the tracking algorithm.** Full summaries with provenance are in
+`reports/ARM_E_SUMMARY.md` … `reports/ARM_H_SUMMARY.md`. The E–H solver
+code is **not** packaged in this repo yet — the numbers below are the
+arms' original pre-registered runs, not clean-directory re-runs of
+packaged code (unlike Routes D/H/G/F above).
+
+**Arm F — unseen episode (the hard one).** A third public mobile-rig
+episode exists on disk: `mobile_umi_test` ep0 (recorded 2026-10-06,
+3 days before `mobile_umi_test_3`, never used for any design decision).
+Frozen Route D-CPU, zero re-tuning, 6×5 s windows: **25.618 mm**
+(ep0_A 32.80 / ep0_B 18.44; 3/6 windows < 20 mm; 0 teleports) — it does
+**not** hold the 20 mm line on that take. Pooled across all three public
+episodes (ep0+ep1+ep2, 18 windows): **16.22 mm, 14/18 < 20 mm**.
+Cross-episode CV within `mobile_umi_test_3` (calibrate on ep1, test ep2
+and vice versa, zero target-episode calibration): **13.610 mm**, 11/12
+< 20 mm. The relative ranking holds on ep0 — every frozen route degrades
+together to 25.6–26.9 mm and D-CPU stays first — and the hardware
+parameters generalize (estimated IMU clock offset +4.14/+4.25 ms vs
++4.26–4.32 ms on `mobile_umi_test_3`; lever-arm recovery automatically
+resolves gripper B's 180° cube flip). Root causes of the gap, quantified:
+short/low-excitation episodes make single-episode hand-eye calibration
+drift 40–65 mm; low tilt diversity (8.3° median on ep0_A) lets gravity
+leak into the accelerometer bias (1.17 m/s²); a fixed gripper crop mask
+misses a protruding finger; and part of ep0 is a genuine monocular
+scene floor (~22 mm: wrist camera pointed at a blank ceiling / distant
+hallway). Exploratory fixes for the first three bring ep0 to ≈22 mm.
+**Revised claim boundary: 11.515 mm is the number on well-calibrated
+episodes; across all three public episodes the pooled mean is 16.22 mm;
+on short or low-excitation takes, calibration quality is the
+bottleneck.**
+
+**Arm H — second UMI-class rig (TRUMI).** On the public TRUMI pilot
+dataset (GoPro 13 Max Lens wrist cameras, 200 Hz GPMF IMU; component
+ablation against the ORB-SLAM3 reference trajectory, not mocap ground
+truth), pre-registered online VCE scores **14.43 mm** on 10 held-out
+5 s windows vs **15.52 / 16.06 mm** for tuned fixed weights and
+**12.60 mm** for the per-window oracle. The same failure mode appears
+and is recovered: the blowup window `demo_L [1200,1350)` goes
+45.81 → **26.85 mm** under VCE (oracle 24.70). Honest limits: n=10
+windows, bootstrap CIs cross zero, reference is SLAM not mocap, ~90% of
+the gain is automatic weight-level adaptation and ~10% per-window
+timing, and one low-parallax window regresses.
+
+**Arm G — EuRoC (clean VIO negative).** On EuRoC MH_02–05 (tuning on
+MH_01 only, pre-registered), online VCE **loses**: ATE RMSE
+**0.097302 m** vs fixed tuned weight **0.089945 m** vs oracle
+**0.077987 m**, losing on all four held-out flights. A diagnostic
+variant wins only by choosing a lower weight level, not by timing.
+Interpretation: VCE's value is specific to gyro-bridge tilt corruption
+in UMI-class handheld rigs; on clean visual-inertial odometry with no
+such corruption, adaptivity only adds variance. **The method claim is
+UMI-rig-specific, and now has data on both sides of that boundary.**
+
+**Arm E — head–wrist shared landmarks (negative).** Coupling head and
+wrist landmarks on top of Route D: pre-registered **11.562 mm** vs
+D-CPU 11.515 mm — no net gain. Dataset `Hw` drift poisoning is real and
+was neutralized by local anchoring, but FOV non-overlap leaves too few
+shared landmarks; even an oracle matcher ceilings at 11.109 mm. Not
+adopted.
+
 ## Scope: what this does NOT prove
 
 - **Gap-bridging vs self-anchored.** The 16.9/19.4 mm headline numbers
