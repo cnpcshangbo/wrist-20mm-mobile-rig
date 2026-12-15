@@ -2,19 +2,24 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](requirements.txt)
-[![Pre-registered](https://img.shields.io/badge/evaluation-pre--registered-green.svg)](PREREGISTRATION_D.md)
+[![Pre-registered](https://img.shields.io/badge/evaluation-pre--registered-green.svg)](PREREGISTRATION_K.md)
 
-**11.5 mm mean wrist-pose error, pure CPU, no neural network** — gap-bridging
+**9.7 mm mean wrist-pose error, pure CPU, no neural network** — gap-bridging
 visual-inertial tracking for UMI-style handheld grippers, with the IMU weight
 estimated **online per window** (Foerstner variance component estimation) so
-corrupted windows automatically down-weight the accelerometer. Pre-registered
-evaluation, selection-bias audited, clean-checkout reproducible.
-Pooled across all three public episodes: **16.2 mm** (calibration quality on
-short takes is the bottleneck — see [Generalization and limits](#generalization-and-limits-arms-eh-2026-12-15)).
+corrupted windows automatically down-weight the accelerometer. Route K-CPU
+(pre-registered, 2026-12-15) adds a finger-tag automatic crop mask and
+cross-gripper ArUco cube calibration on top of Route D. Pre-registered
+evaluation, selection-bias audited; Routes D/H/G/F are clean-checkout
+reproducible from this repo, Route K code packaging is pending (see
+[Route K](#route-k-unused-information-integration-2026-12-15)).
+On an unseen third public episode the frozen pipeline does **not** hold
+20 mm — per-episode calibration quality is the bottleneck (see
+[Generalization and limits](#generalization-and-limits-arms-eh-2026-12-15)).
 
 [Research note](https://cnpcshangbo.github.io/posts/2026/12/wrist-20mm-mobile-rig/) |
 [Paper draft](#citation) (CoRL 2027 target) |
-[Arm reports E-H](reports/) |
+[Arm reports E-K](reports/) |
 [Demo](#one-click-demo-synthetic-mechanism-isolation) |
 [Reproduce](#reproduce-the-headline-numbers)
 
@@ -26,10 +31,12 @@ short takes is the bottleneck — see [Generalization and limits](#generalizatio
 
 | Setting | Result | Reference |
 |---|---|---|
-| **Route D-CPU** (VCE + joint self-calibration, pure CPU) | **11.515 mm**, 11/12 windows < 20 mm | `mobile_umi_test_3`, 12x5 s holdout, pre-registered |
+| **Route K-CPU** (Route D + finger-tag mask + cross-gripper cube calibration, pure CPU) | **9.658 mm**, **12/12 windows < 20 mm**, worst 15.75 mm | `mobile_umi_test_3`, 12x5 s holdout, pre-registered |
+| Route D-CPU (VCE + joint self-calibration, pure CPU) | 11.515 mm, 11/12 windows < 20 mm | same protocol, pre-registered |
 | Route D+ (cached VGGT hybrid) | 11.389 mm, 12/12 < 20 mm | same protocol |
-| Failure window `ep1 B [1500,1650)` | 36.51 -> **8.38 mm** | gyro-bridge tilt corruption, recovered by VCE |
-| Pooled, 3 public episodes (18 windows) | **16.22 mm**, 14/18 < 20 mm | incl. unseen ep0 frozen at 25.618 mm |
+| Failure window `ep1 B [1500,1650)` | 36.51 -> **5.56 mm** (Route K; 8.38 mm Route D) | gyro-bridge tilt corruption, recovered by VCE |
+| Unseen episode ep0, frozen (6 windows) | Route D 25.618 mm; Route K 48.340 mm (root-caused, see below); rig-`T_gc` transfer diagnostic **20.865 mm** | calibration quality, not tracking, is the bottleneck |
+| Pooled, 3 public episodes (18 windows, Route D) | **16.22 mm**, 14/18 < 20 mm | incl. unseen ep0 frozen at 25.618 mm |
 | Second UMI rig (TRUMI, VCE ablation) | **14.43** vs 15.52/16.06 mm fixed | blowup window 45.81 -> 26.85 mm |
 | EuRoC MH_02-05 (clean VIO) | VCE **loses**: 0.0973 vs 0.0899 m | method is UMI-rig-specific, by design |
 | Off-the-shelf SLAM/VO, same protocol | 60-77 mm | COLMAP / Basalt / ORB-SLAM3 / dense VO |
@@ -47,7 +54,7 @@ python3 demo.py            # writes demo_output.png
 problem (no dataset needed): with a fixed tuned accelerometer weight, a
 tilt-corrupted window sags to 233 mm; online VCE detects the corruption from
 residuals and recovers it to ~22 mm, while matching the fixed weight on the
-clean window. It proves the weight-adaptation mechanism only — the 11.515 mm
+clean window. It proves the weight-adaptation mechanism only — the 9.658 mm
 headline needs the real data and full pipeline below.
 
 ## Data access
@@ -66,6 +73,7 @@ visualizations derived from Starpilot data are published here.
 
 | Method | 4-arm mean | 4-arm median | Best window | Notes |
 |---|---:|---:|---:|---|
+| **Route K-CPU (Arm K, pure CPU)** | **9.658 mm** | 7.70 mm | — | **Best route, no neural network and no GPU**; Route D + finger-tag automatic mask + cross-gripper ArUco cube `t_gc` refinement/anchors + per-frame exposure timing + 1920p-clean tracking; 10.52 / 7.92 / 10.36 / 9.83 mm per arm; pooled 9.512 mm; **12/12 windows < 20 mm** (worst 15.75 mm); failure window `ep1 B [1500,1650)` **5.56 mm**; 0 teleports. Pre-registered (`PREREGISTRATION_K.md`); solver code packaging pending, scores in `reference/route_k_scores.json`. See "Route K" below |
 | **Route D-CPU (Arm D, `run_real_holdout_d_verified.py`, pure CPU)** | **11.515 mm** | 9.01 mm | 7.35 mm | **Best route, no neural network and no GPU**; 12.94 / 9.38 / 11.46 / 12.29 mm per arm; pooled 11.396 mm; 11/12 windows < 20 mm (12th: 20.04 mm); failure window `ep1 B [1500,1650)` 8.38 mm; 0 teleports. Pre-registered (`PREREGISTRATION_D.md`). See "Routes H and D" below |
 | **Route D+ (Arm D hybrid, same runner)** | **11.389 mm** | 8.61 mm | 6.97 mm | Cached VGGT-1B (no live GPU inference); 12.87 / 9.61 / 11.09 / 11.99 mm per arm; pooled 11.339 mm; **12/12 windows < 20 mm** (worst 17.52 mm); 0 teleports |
 | Route H-CPU (Arm A, `run_real_holdout.py`, pure CPU) | 11.87 mm | 8.80 mm | 7.74 mm | Online Förstner VCE only; 13.41 / 9.47 / 11.12 / 13.50 mm per arm; pooled 11.73 mm; 11/12 windows < 20 mm; failure window 8.52 mm; 0 teleports. Pre-registered (`PREREGISTRATION_A.md`) |
@@ -93,8 +101,9 @@ strictly from non-holdout frames. See the paper draft and
 
 Off-the-shelf SLAM/VO baselines on the same protocol score far above the
 20 mm bar — COLMAP 60.4 mm, dense VO 68.3 mm, Basalt 70.4 mm, COLMAP Local
-74.9 mm, ORB-SLAM3 mono 77.4 mm — i.e. Route D-CPU (11.515 mm) is
-5.25× / 5.93× / 6.11× / 6.50× / 6.72× lower than those five, respectively.
+74.9 mm, ORB-SLAM3 mono 77.4 mm — i.e. Route K-CPU (9.658 mm) is
+6.25× / 7.07× / 7.29× / 7.76× / 8.01× lower than those five, respectively
+(Route D-CPU 11.515 mm: 5.25× / 5.93× / 6.11× / 6.50× / 6.72×).
 
 ## What is in this package
 
@@ -134,6 +143,9 @@ Off-the-shelf SLAM/VO baselines on the same protocol score far above the
 | `run_real_holdout_d_verified.py` | The exact final Route D runner: pre-registered D-CPU + D+ run, then the zero-leakage check toggling only the 1,800 holdout frames between NaN and clean GT. **Route D-CPU 11.515 mm / D+ 11.389 mm.** |
 | `PREREGISTRATION_D.md` (+ `.sha256`) | Route D config as pre-registered before the real holdout was run (same hash note as Arm A). |
 | `reference/route_d_cpu_scores.json` | Reference output of the pre-registered Route D runs (11.515 / 11.389 mm, per-window, both bootstrap CIs, calibration log). |
+| `PREREGISTRATION_K.md` (+ `.sha256`) | Route K config as pre-registered before the real holdout was run. |
+| `reference/route_k_scores.json` | Reference output of the pre-registered Route K run (9.658 mm, per-window, bootstrap CIs, leakage check). Route K solver code is **not** packaged yet (see "Route K"). |
+| `reports/ARM_E_SUMMARY.md` … `reports/ARM_K_SUMMARY.md` | Generalization / audit arm summaries (E–K) with provenance; solver code for these arms is not packaged. |
 | `tgc_sampson.json` | Checked-in hand–eye calibration used by D+ and C-v1 (also regenerable with step 2 below). |
 | `reference/route_d_plus_results.json` | Reference output of Route D+ (18.6 mm). |
 | `reference/route_c_local_ba_results.json` | Reference output of Route C-v1 (24.8 mm). |
@@ -565,6 +577,72 @@ validation runs (the D bootstrap CIs in the clean run did use the
 original Route H result pickle).
 
 
+## Route K: unused-information integration (2026-12-15)
+
+An audit arm (Arm J, `reports/ARM_J_SUMMARY.md`) systematically checked
+every Starpilot dataset family on disk at file-content level for signals
+the pipeline had never used, after the fixed-cell depth videos had sat
+unnoticed for weeks. It found, among others: per-frame hardware
+auto-exposure timestamps (true exposure midpoint +7.47 ms, swinging
+5.1–6.2 ms inside single holdout windows, vs the assumed constant
+`tc = +4.0 ms`); public 1920×1200 unblurred wrist videos (the pipeline
+had run on 640×400 AV1 with 52–66% privacy-blur corruption); and
+cross-gripper ArUco cube visibility (wrist A sees gripper B's cube on
+12.1% of `ep2_A` frames, including inside holdout windows) with exact
+cube geometry in `cube_models.json` / finger tags in `markers.json`.
+
+Arm K integrated these on top of Route D as a validation-only ablation
+ladder (`NAT-24` + tilt stress suite), locked the config
+(`PREREGISTRATION_K.md`, SHA-256) and ran the real holdout once:
+
+**Route K-CPU: 9.658 mm** (10.52 / 7.92 / 10.36 / 9.83 per arm; pooled
+9.512; RMS 11.60; median 7.70; **12/12 windows < 20 mm**, worst
+`ep2_B [100,250)` 15.75 mm; previous worst window `ep1_A [300,450)`
+20.04 → 13.12 mm; failure window `ep1_B [1500,1650)` **5.56 mm**;
+0 teleports; dual-hand NaN-poison leakage bit-identical). That is
+−1.857 mm vs D-CPU (block-bootstrap 95% CI [−3.010, −0.719];
+12-window CI [−3.106, −0.753]; 11/12 windows improved) and −1.730 mm
+vs the D+ VGGT hybrid — pure CPU beats the hybrid.
+
+**Attribution, honestly:** the drivers are not the two headline audit
+finds. #1 is the **finger-tag automatic crop mask** (≈−1.4 mm on
+holdout): the hardcoded `MASK_X` cut 73 px of usable workspace on
+gripper A and leaked own-finger tags at x ∈ [423, 470] on gripper B.
+#2 is **cross-gripper cube `t_gc` refinement** (≈−0.9 mm): non-holdout
+cube PnP exposed a 12–16 mm translation bias in the Sampson hand-eye
+calibration and brought both wrists to 1–2 mm physical symmetry;
+inside-gap cube anchors add a further small gain and cut worst-case
+tilt-stress error 33.55 → 21.89 mm. Per-frame exposure timing and
+1920p-clean tracking are each positive standalone (−0.23 mm on the
+Route D baseline; ArUco detection hits up 4.3× at native 1920p) but
+marginally negative inside the full pipeline (+0.13 / +0.10 mm
+leave-one-out) — kept because validation selected them, reported as
+measured. Native-1920p feature tracking failed plainly on validation
+(+2.35 mm) and was rejected before pre-registration.
+
+**Frozen check on unseen ep0 — negative, root-caused.** Frozen Route
+K-CPU scores **48.340 mm** on `mobile_umi_test` ep0, far worse than
+frozen Route D (25.618 mm). Two verified causes, both in calibration,
+not tracking: (1) widening the auto-mask tripped a discontinuous
+pair-selection threshold in the upstream single-episode hand-eye fit,
+discarding most calibration pairs and collapsing `t_gc`; (2) even with
+all pairs restored, ep0_A's widened mask admits the moving grasped
+cardboard box into the epipolar fit. Supplying ep1's cross-cube-refined
+**rig-level `T_gc`** to the frozen K pipeline (labelled post-hoc
+diagnostic) cuts ep0 to **20.865 mm** — better than Arm F's exploratory
+ceiling — confirming that rig-level calibration, never single-episode
+Sampson fits, is the decisive prerequisite for cross-take
+generalization. Per-episode numbers, no pooled Route K claim:
+`mobile_umi_test_3` 9.658 mm (12 windows); ep0 frozen 48.340 mm /
+rig-transfer 20.865 mm (6 windows).
+
+**Reproduction scope:** Route K solver code is **not packaged in this
+repo yet** (it depends on the 1920p videos, exposure logs and
+path-generalization work); the numbers above are the arm's original
+pre-registered run, with scores in `reference/route_k_scores.json` —
+not a clean-directory re-run of packaged code. Routes D/H/G/F remain
+clean-checkout reproducible as documented above.
+
 ## Generalization and limits (arms E–H, 2026-12-15)
 
 Four follow-up arms tested whether Route D and its online-VCE component
@@ -598,10 +676,12 @@ leak into the accelerometer bias (1.17 m/s²); a fixed gripper crop mask
 misses a protruding finger; and part of ep0 is a genuine monocular
 scene floor (~22 mm: wrist camera pointed at a blank ceiling / distant
 hallway). Exploratory fixes for the first three bring ep0 to ≈22 mm.
-**Revised claim boundary: 11.515 mm is the number on well-calibrated
-episodes; across all three public episodes the pooled mean is 16.22 mm;
-on short or low-excitation takes, calibration quality is the
-bottleneck.**
+**Revised claim boundary: 11.515 mm (Route D; 9.658 mm Route K) is the
+number on well-calibrated episodes; across all three public episodes
+the pooled Route D mean is 16.22 mm; on short or low-excitation takes,
+calibration quality is the bottleneck** — Route K's frozen ep0
+regression and rig-`T_gc` transfer diagnostic (48.340 → 20.865 mm, see
+"Route K") sharpen exactly this point.
 
 **Arm H — second UMI-class rig (TRUMI).** On the public TRUMI pilot
 dataset (GoPro 13 Max Lens wrist cameras, 200 Hz GPMF IMU; component
@@ -648,11 +728,13 @@ adopted.
   the mobile rig only.
 - **Worst window.** Route G's worst window was `ep1 B [1500,1650)`
   (gyro-bridge tilt error): 33.3 mm (G+) / 36.5 mm (G-CPU). Online VCE
-  (Routes H/D) recovers it to 8.52 / 8.38 mm (CPU). Route D-CPU's worst
-  window is now `ep1 A [300,450)` at 20.04 mm — its only window at or
-  above 20 mm; D+ (cached VGGT) brings it to 17.52 mm and is 12/12
-  under the bar. The headline numbers are means over 12 windows, not
-  per-window guarantees.
+  (Routes H/D) recovers it to 8.52 / 8.38 mm (CPU), Route K to 5.56 mm.
+  Route K-CPU's worst window is `ep2_B [100,250)` at 15.75 mm (12/12
+  under the bar on `mobile_umi_test_3`); Route D-CPU's worst was
+  `ep1 A [300,450)` at 20.04 mm. The headline numbers are means over
+  12 windows on well-calibrated episodes, not per-window or
+  per-episode guarantees — frozen on unseen ep0 the same pipeline
+  scores 25.618 mm (Route D) / 48.340 mm (Route K, root-caused above).
 
 ## Citation
 
@@ -707,4 +789,11 @@ lever-arm self-calibration, 13.22 mm; its `inputs_c.py` / `inertial.py` /
 Route D depends on them), and Arm D (the A+C combination → Route D-CPU
 11.515 mm / D+ 11.389 mm, adopting Arm C's fixed-`tc` calibration and
 `edge045` boundary factors and rejecting its free `tc` and `tight`
-schedule on validation evidence).
+schedule on validation evidence). Arms E–H (2026-12-15) tested
+generalization (shared landmarks, unseen episode, EuRoC, TRUMI; see
+`reports/`). Arm I inverted the fixed-cell JET depth videos (relative
+geometry recoverable, fixed-cell 20 mm still no-go), Arm J audited all
+on-disk dataset families for unused information, and Arm K integrated
+Arm J's finds into Route K-CPU (9.658 mm, pre-registered; frozen ep0
+regression root-caused to single-episode calibration, rig-`T_gc`
+transfer 20.865 mm).
