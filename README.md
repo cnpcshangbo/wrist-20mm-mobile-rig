@@ -1,21 +1,27 @@
-# Wrist Tracking Under 20 mm on a UMI-Class Handheld Rig
+# Sub-Centimeter Wrist Tracking on UMI-Class Handheld Rigs: Accuracy, Generalization, Calibration
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Python 3.12](https://img.shields.io/badge/python-3.12-blue.svg)](requirements.txt)
 [![Pre-registered](https://img.shields.io/badge/evaluation-pre--registered-green.svg)](PREREGISTRATION_K.md)
 
-**9.7 mm mean wrist-pose error, pure CPU, no neural network** — gap-bridging
-visual-inertial tracking for UMI-style handheld grippers, with the IMU weight
-estimated **online per window** (Foerstner variance component estimation) so
-corrupted windows automatically down-weight the accelerometer. Route K-CPU
+**9.7 mm mean wrist-pose error on held-out windows (12/12 under 20 mm)** —
+gap-bridging visual-inertial tracking for UMI-style handheld grippers,
+built for offline pose-label quality: accuracy, cross-episode
+generalization, and calibration robustness first. The IMU weight is
+estimated **online per window** (Foerstner variance component estimation)
+so corrupted windows automatically down-weight the accelerometer, clock
+offsets and the IMU lever arm are jointly self-calibrated, and Route K
 (pre-registered, 2026-12-15) adds a finger-tag automatic crop mask and
 cross-gripper ArUco cube calibration on top of Route D. Pre-registered
 evaluation, selection-bias audited; Routes D/H/G/F are clean-checkout
 reproducible from this repo, Route K code packaging is pending (see
 [Route K](#route-k-unused-information-integration-2026-12-15)).
 On an unseen third public episode the frozen pipeline does **not** hold
-20 mm — per-episode calibration quality is the bottleneck (see
+20 mm — per-episode calibration quality is the bottleneck, and a rig-level
+calibration transferred from other episodes recovers it to 20.9 mm (see
 [Generalization and limits](#generalization-and-limits-arms-eh-2026-12-15)).
+(Incidental fact: the current pipeline happens to run on CPU with no
+neural network; compute cost is not the objective here.)
 
 [Research note](https://cnpcshangbo.github.io/posts/2026/12/wrist-20mm-mobile-rig/) |
 [Paper draft](#citation) (CoRL 2027 target) |
@@ -31,8 +37,8 @@ On an unseen third public episode the frozen pipeline does **not** hold
 
 | Setting | Result | Reference |
 |---|---|---|
-| **Route K-CPU** (Route D + finger-tag mask + cross-gripper cube calibration, pure CPU) | **9.658 mm**, **12/12 windows < 20 mm**, worst 15.75 mm | `mobile_umi_test_3`, 12x5 s holdout, pre-registered |
-| Route D-CPU (VCE + joint self-calibration, pure CPU) | 11.515 mm, 11/12 windows < 20 mm | same protocol, pre-registered |
+| **Route K** (Route D + finger-tag mask + cross-gripper cube calibration) | **9.658 mm**, **12/12 windows < 20 mm**, worst 15.75 mm | `mobile_umi_test_3`, 12x5 s holdout, pre-registered |
+| Route D (online VCE + joint self-calibration) | 11.515 mm, 11/12 windows < 20 mm | same protocol, pre-registered |
 | Route D+ (cached VGGT hybrid) | 11.389 mm, 12/12 < 20 mm | same protocol |
 | Failure window `ep1 B [1500,1650)` | 36.51 -> **5.56 mm** (Route K; 8.38 mm Route D) | gyro-bridge tilt corruption, recovered by VCE |
 | Unseen episode ep0, frozen (6 windows) | Route D 25.618 mm; Route K 48.340 mm (root-caused, see below); rig-`T_gc` transfer diagnostic **20.865 mm** | calibration quality, not tracking, is the bottleneck |
@@ -73,8 +79,8 @@ visualizations derived from Starpilot data are published here.
 
 | Method | 4-arm mean | 4-arm median | Best window | Notes |
 |---|---:|---:|---:|---|
-| **Route K-CPU (Arm K, pure CPU)** | **9.658 mm** | 7.70 mm | — | **Best route, no neural network and no GPU**; Route D + finger-tag automatic mask + cross-gripper ArUco cube `t_gc` refinement/anchors + per-frame exposure timing + 1920p-clean tracking; 10.52 / 7.92 / 10.36 / 9.83 mm per arm; pooled 9.512 mm; **12/12 windows < 20 mm** (worst 15.75 mm); failure window `ep1 B [1500,1650)` **5.56 mm**; 0 teleports. Pre-registered (`PREREGISTRATION_K.md`); solver code packaging pending, scores in `reference/route_k_scores.json`. See "Route K" below |
-| **Route D-CPU (Arm D, `run_real_holdout_d_verified.py`, pure CPU)** | **11.515 mm** | 9.01 mm | 7.35 mm | **Best route, no neural network and no GPU**; 12.94 / 9.38 / 11.46 / 12.29 mm per arm; pooled 11.396 mm; 11/12 windows < 20 mm (12th: 20.04 mm); failure window `ep1 B [1500,1650)` 8.38 mm; 0 teleports. Pre-registered (`PREREGISTRATION_D.md`). See "Routes H and D" below |
+| **Route K-CPU (Arm K, pure CPU)** | **9.658 mm** | 7.70 mm | — | **Best route**; Route D + finger-tag automatic mask + cross-gripper ArUco cube `t_gc` refinement/anchors + per-frame exposure timing + 1920p-clean tracking; 10.52 / 7.92 / 10.36 / 9.83 mm per arm; pooled 9.512 mm; **12/12 windows < 20 mm** (worst 15.75 mm); failure window `ep1 B [1500,1650)` **5.56 mm**; 0 teleports. Pre-registered (`PREREGISTRATION_K.md`); solver code packaging pending, scores in `reference/route_k_scores.json`. See "Route K" below |
+| **Route D-CPU (Arm D, `run_real_holdout_d_verified.py`, pure CPU)** | **11.515 mm** | 9.01 mm | 7.35 mm | 12.94 / 9.38 / 11.46 / 12.29 mm per arm; pooled 11.396 mm; 11/12 windows < 20 mm (12th: 20.04 mm); failure window `ep1 B [1500,1650)` 8.38 mm; 0 teleports. Pre-registered (`PREREGISTRATION_D.md`). See "Routes H and D" below |
 | **Route D+ (Arm D hybrid, same runner)** | **11.389 mm** | 8.61 mm | 6.97 mm | Cached VGGT-1B (no live GPU inference); 12.87 / 9.61 / 11.09 / 11.99 mm per arm; pooled 11.339 mm; **12/12 windows < 20 mm** (worst 17.52 mm); 0 teleports |
 | Route H-CPU (Arm A, `run_real_holdout.py`, pure CPU) | 11.87 mm | 8.80 mm | 7.74 mm | Online Förstner VCE only; 13.41 / 9.47 / 11.12 / 13.50 mm per arm; pooled 11.73 mm; 11/12 windows < 20 mm; failure window 8.52 mm; 0 teleports. Pre-registered (`PREREGISTRATION_A.md`) |
 | Route H+ (Arm A hybrid) | 11.72 mm | 8.69 mm | 7.55 mm | Cached VGGT-1B; 12.78 / 9.47 / 11.41 / 13.22 mm per arm; pooled 11.52 mm; 12/12 windows < 20 mm (worst 18.89 mm); 0 teleports |
